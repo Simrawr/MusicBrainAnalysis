@@ -26,4 +26,4 @@ count(events, genre)                  # balanced: 48 per genre
 count(events, track, genre) |> filter(n > 1)   # no repeated clips left
 
 dir.create(file.path("data", "processed"), showWarnings = FALSE)
-saveRDS(events, file.path("data", "processed", "events.rds"))
+saveRDS(events, file.path("data", "processed", paste0("events_", sub, ".rds")))

@@ -2,13 +2,13 @@
 library(RNifti)
 library(dplyr)
 
-sub <- "sub-001"
+sub <- "sub-002"
 raw <- file.path("data", "raw", sub, "func")
 TR  <- 1.5    # seconds, from the _bold.json files ("RepetitionTime")
 dur <- 15     # clip duration, seconds
 hrf_lag <- 3  # rough delay, seconds
 
-events <- readRDS(file.path("data", "processed", "events.rds"))
+events <- readRDS(file.path("data", "processed", paste0("events_", sub, ".rds")))
 
 # Provided helper: average 2x2x2 blocks of voxels (2 mm -> 4 mm voxels).
 # Cuts the number of voxels by 8 and smooths out some noise and small head motion.
@@ -68,4 +68,4 @@ stopifnot(nrow(X) == nrow(events))
 dim(X)
 
 saveRDS(list(X = X, events = events, mask = mask),
-        file.path("data", "processed", "features_sub-001.rds"))
+        file.path("data", "processed", paste0("features_", sub, ".rds")))
