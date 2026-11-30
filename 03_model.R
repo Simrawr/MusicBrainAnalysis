@@ -1,7 +1,7 @@
 # Decode music genre from voxel responses with elastic-net multinomial regression.
 library(glmnet)
 
-sub <- "sub-002"
+sub <- "sub-001"
 d   <- readRDS(file.path("data", "processed", paste0("features_", sub, ".rds")))
 X   <- d$X
 y   <- factor(d$events$genre)

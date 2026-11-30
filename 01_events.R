@@ -2,7 +2,7 @@ library(readr)
 library(dplyr)
 library(purrr)
 
-sub <- "sub-001"
+sub <- "sub-005"
 raw <- file.path("data", "raw", sub, "func")
 
 read_events <- function(run) {
