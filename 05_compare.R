@@ -133,13 +133,13 @@ for (s in subjects) {
 
 p4 <- ggplot(pca_all, aes(x = PC1, y = PC2, color = genre)) +
   geom_point(alpha = 0.5) +
-  facet_wrap(~ panel, scales = "free") +
+  facet_wrap(~ panel, scales = "free", ncol = 3) +
   scale_color_brewer(palette = "Paired") +
   labs(title = "PCA by Genre",
        subtitle = "Each dot is a clip colored by genre. Genres overlap in every subject.",
        x = "PC1", y = "PC2", color = "Genre") +
-  theme_minimal(base_size = 10, base_family = "sans") +
+  theme_minimal(base_size = 14, base_family = "sans") +
   theme(plot.title = element_text(face = "bold"),
         strip.text = element_text(face = "bold"))
 p4
-ggsave(file.path("output", "compare_pca_by_genre.png"), p4, width = 14, height = 5.5, bg = "white")
+ggsave(file.path("output", "compare_pca_by_genre.png"), p4, width = 14, height = 9, bg = "white")

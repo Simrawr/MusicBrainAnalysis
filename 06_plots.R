@@ -35,7 +35,7 @@ p1
 ggsave(file.path("output", sub, "confusion_heatmap.png"), p1, width = 9, height = 7, bg = "white")
 
 # =====================================================================================
-# Plot 2: Accuracy for each genre (color gets brighter as accuracy goes up)
+# Plot 2: Accuracy for each genre 
 # =====================================================================================
 genre_acc <- data.frame(genre = levels(y),
                         accuracy = as.vector(tapply(pred == y, y, mean)))
@@ -44,7 +44,7 @@ p2 <- ggplot(genre_acc, aes(x = reorder(genre, accuracy), y = accuracy, fill = a
   geom_col() +
   geom_hline(yintercept = 0.10, linetype = "dashed") +
   geom_text(aes(label = paste0(round(100 * accuracy), "%")), hjust = -0.2) +
-  scale_fill_distiller(palette = "GnBu", direction = 1,
+  scale_fill_distiller(palette = "YlGnBu", direction = 1,
                      limits = c(0, 1), guide = "none") +
   coord_flip() +
   scale_y_continuous(labels = scales::percent, limits = c(0, 1)) +
