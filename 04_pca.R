@@ -31,7 +31,7 @@ plot(var_exp[1:20], type = "b", pch = 19,
      main = paste(sub, "- scree plot"))
 dev.off()
  
-# --- Where in the brain are PC1 and PC2? ----------------------------------------------
+# --- Where in the brain are PC1 and PC2? ----
 # Put each voxel's weight back at its spot in the brain and show the middle slice.
 w <- array(0, dim(d$mask)); w[d$mask] <- abs(pca$rotation[, 1])
 z <- dim(w)[3] %/% 2

@@ -6,7 +6,7 @@ library(ggplot2)
 sub <- "sub-005"   # change this for each subject
 set.seed(2026)     
 
-# --- Load the saved results -------------------------------------------------------
+# --- Load the saved results ----
 res  <- readRDS(file.path("output", sub, "model_results.rds"))
 y    <- res$y                                  # true genre of each clip
 pred <- factor(res$pred, levels = levels(y))   # predicted genre of each clip

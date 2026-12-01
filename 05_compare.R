@@ -13,7 +13,7 @@ subject_colors <- c("sub-001" = "#cad182",
                     "sub-004" = "#d88180",   
                     "sub-005" = "#724319")   
 
-# --- Collect each subject's results into two tables --------------------------------
+# --- Collect each subject's results into two tables ---
 summary_df <- data.frame()   # one row per subject
 genre_df   <- data.frame()   # one row per subject per genre
 
@@ -52,7 +52,7 @@ for (s in subjects) {
   ))
 }
 
-# --- Summary table -----------------------------------------------------------------
+# --- Summary table ----
 summary_df
 mean(summary_df$accuracy)      # average accuracy across subjects
 write.csv(summary_df, file.path("output", "summary_by_subject.csv"), row.names = FALSE)
