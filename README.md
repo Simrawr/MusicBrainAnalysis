@@ -35,6 +35,56 @@ The brain data isn't in the repo (too large), so re-fitting means rebuilding it.
 
 ---
 
+## Repository map
+
+```
+MusicBrainAnalysis/
+├── README.md                     this file
+├── MusicBrainAnalysis.Rproj      open this first (sets the working directory)
+├── sessionInfo.txt               R and package versions used for the results
+├── .gitignore                    keeps data/ out of GitHub
+├── clip_data.csv                 [describe what this file is, or remove it]
+│
+├── 00_download.R                 1. download raw scans for one subject
+├── 01_events.R                   2. clean the clip schedule
+├── 02_preprocess.R               3. raw scans -> clips x voxels table
+├── 03_model.R                    4. elastic-net model (predict genre)
+├── 04_pca.R                      5. PCA + ANOVA
+├── 05_compare.R                  6. MAIN FILE: compare all subjects
+├── 06_plots.R                    7. per-subject result plots
+│
+├── data/                         NOT in the repo (created by 00-02, ~6 GB per subject)
+│   ├── raw/
+│   │   └── sub-00X/func/         36 files per subject, from 00_download.R:
+│   │       ├── sub-00X_task-Training_run-01_bold.nii      4D brain scan (~514 MB)
+│   │       ├── sub-00X_task-Training_run-01_bold.json     scanner settings
+│   │       ├── sub-00X_task-Training_run-01_events.tsv    which clip played when
+│   │       └── ... same 3 files for runs 02-12
+│   └── processed/
+│       ├── events_sub-00X.rds    cleaned schedule, 480 clips (from 01_events.R)
+│       └── features_sub-00X.rds  480 clips x voxels table + genre, run, brain mask
+│                                 (from 02_preprocess.R; input to 03 and 04)
+│
+└── output/                       IN the repo: all saved results
+    ├── summary_by_subject.csv    one row per subject (from 05_compare.R)
+    ├── compare_accuracy.png      ┐
+    ├── compare_genres.png        │ cross-subject plots (from 05_compare.R)
+    ├── compare_pca.png           │
+    ├── compare_pca_by_genre.png  ┘
+    └── sub-001/ ... sub-005/     one folder per subject:
+        ├── model_results.rds     fitted model, accuracy, predictions (03_model.R)
+        ├── pca_results.rds       variance explained, PC scores, R² (04_pca.R)
+        ├── cv_curve.png          ┐ from 03_model.R
+        ├── weights_slice.png     ┘
+        ├── pca_scree.png         ┐
+        ├── pca_by_genre.png      │ from 04_pca.R
+        ├── pca_by_run.png        ┘
+        ├── confusion_heatmap.png ┐ from 06_plots.R
+        └── accuracy_by_genre.png ┘
+```
+
+`sub-00X` stands for each of `sub-001` to `sub-005`.
+
 ## Files
 
 | File | What it does | Needs |
@@ -110,6 +160,7 @@ All plots are saved as PNG files in `output/`.
 | RNifti, readr, dplyr, purrr | Preprocessing only (`01_events.R`, `02_preprocess.R`) | See `citation("<package>")` |
 
 **Data citation:** Nakai, T., Koide-Majima, N., & Nishimoto, S. (2021). Music Genre fMRI Dataset. OpenNeuro. doi:10.18112/openneuro.ds003720
+
 
 
 
