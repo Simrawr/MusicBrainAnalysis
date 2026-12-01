@@ -26,8 +26,8 @@ The processed brain data (`data/processed/`) and the saved results for all five 
 ### Re-fitting the models (optional)
 To re-fit the models for a subject from the included processed data, set `sub` at the top of the script and run it:
 
-- **`04_pca.R`** (line 4): PCA, about [X] minute(s) per subject.
-- **`03_model.R`** (line 4): elastic net with 12-fold cross-validation, about [X] minutes per subject.
+- **`04_pca.R`** (line 4): PCA.
+- **`03_model.R`** (line 4): elastic net with 12-fold cross-validation.
 
 Results are written to `output/sub-00X/`, replacing the saved ones.
 
