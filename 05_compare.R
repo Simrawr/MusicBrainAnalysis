@@ -1,25 +1,112 @@
-# Compare the elastic-net accuracy across subjects
-# Run this after 03_model.R has been run for each subject.
- 
+# Compare subjects
+# Run after 03_model.R and 04_pca.R have been run for each subject.
+# Subjects without results yet are skipped.
+
+library(ggplot2)
+
 subjects <- c("sub-001", "sub-002", "sub-003", "sub-004", "sub-005")
- 
-# --- Collect each subject's accuracy -----------------------------------------------
-accuracy <- c()
+
+# One color per subject, used in every plot
+subject_colors <- c("sub-001" = "#E64B35",   # red
+                    "sub-002" = "#4DBBD5",   # light blue
+                    "sub-003" = "#00A087",   # green
+                    "sub-004" = "#3C5488",   # navy
+                    "sub-005" = "#F39B7F")   # salmon
+
+# --- Collect each subject's results into two tables --------------------------------
+summary_df <- data.frame()   # one row per subject
+genre_df   <- data.frame()   # one row per subject per genre
+
 for (s in subjects) {
-  res <- readRDS(file.path("output", s, "model_results.rds"))
-  accuracy <- c(accuracy, res$accuracy)
+  f_model <- file.path("output", s, "model_results.rds")
+  f_pca   <- file.path("output", s, "pca_results.rds")
+  if (!file.exists(f_model) | !file.exists(f_pca)) {
+    message("Skipping ", s, ": results not found yet")
+    next
+  }
+
+  res  <- readRDS(f_model)
+  pca  <- readRDS(f_pca)
+  y    <- res$y
+  pred <- factor(res$pred, levels = levels(y))
+
+  # 95% confidence interval for accuracy (from the binomial test)
+  ci <- binom.test(sum(pred == y), length(y), p = 0.10)$conf.int
+
+  summary_df <- rbind(summary_df, data.frame(
+    subject      = s,
+    accuracy     = mean(pred == y),
+    ci_low       = ci[1],
+    ci_high      = ci[2],
+    voxels       = res$n_voxels,
+    voxels_used  = res$n_used,
+    PC1_variance = pca$var_exp[1],
+    PC1_R2_genre = pca$r2_genre
+  ))
+
+  genre_acc <- tapply(pred == y, y, mean)     # accuracy for each genre
+  genre_df  <- rbind(genre_df, data.frame(
+    subject  = s,
+    genre    = names(genre_acc),
+    accuracy = as.vector(genre_acc)
+  ))
 }
- 
-results <- data.frame(subject = subjects, accuracy = round(accuracy, 3))
-results
-mean(accuracy)          # average accuracy across subjects
- 
-# --- Bar chart with the 10% chance line --------------------------------------------
-png(file.path("output", "accuracy_by_subject.png"), width = 700, height = 500)
-barplot(results$accuracy, names.arg = results$subject, ylim = c(0, 1),
-        col = "steelblue", ylab = "Accuracy",
-        main = "Genre decoding accuracy by subject")
-abline(h = 0.10, lty = 2)   # chance: 1 out of 10 genres
-dev.off()
- 
-write.csv(results, file.path("output", "accuracy_by_subject.csv"), row.names = FALSE)
+
+# --- Summary table -----------------------------------------------------------------
+summary_df
+mean(summary_df$accuracy)      # average accuracy across subjects
+write.csv(summary_df, file.path("output", "summary_by_subject.csv"), row.names = FALSE)
+
+# =====================================================================================
+# Plot 1: Accuracy for each subject, with 95% confidence intervals
+# =====================================================================================
+p1 <- ggplot(summary_df, aes(x = subject, y = accuracy, fill = subject)) +
+  geom_col(width = 0.6) +
+  geom_errorbar(aes(ymin = ci_low, ymax = ci_high), width = 0.15) +
+  geom_hline(yintercept = 0.10, linetype = "dashed") +
+  geom_text(aes(y = ci_high, label = paste0(round(100 * accuracy, 1), "%")),
+            vjust = -0.7, fontface = "bold") +
+  scale_fill_manual(values = subject_colors, guide = "none") +
+  scale_y_continuous(labels = scales::percent, limits = c(0, 0.6)) +
+  labs(title = "Genre can be predicted above chance for each subject",
+       subtitle = "Error bars: 95% confidence intervals. Dashed line: chance (10%)",
+       x = NULL, y = "Accuracy") +
+  theme_minimal(base_size = 14)
+p1
+ggsave(file.path("output", "compare_accuracy.png"), p1, width = 9, height = 5.5, bg = "white")
+
+# =====================================================================================
+# Plot 2: Accuracy for each genre, for each subject (heatmap)
+# Same pattern in every row = the brain treats genres the same way across people
+# =====================================================================================
+# Order genres from easiest to hardest (averaged over subjects)
+genre_order <- names(sort(tapply(genre_df$accuracy, genre_df$genre, mean), decreasing = TRUE))
+genre_df$genre <- factor(genre_df$genre, levels = genre_order)
+
+p2 <- ggplot(genre_df, aes(x = genre, y = subject, fill = accuracy)) +
+  geom_tile(color = "white") +
+  geom_text(aes(label = round(100 * accuracy)), size = 4) +
+  scale_fill_distiller(palette = "Spectral") +
+  labs(title = "Which genres are easiest to identify, by subject",
+       subtitle = "% of each genre's clips predicted correctly (chance = 10%)",
+       x = NULL, y = NULL, fill = "Accuracy") +
+  theme_minimal(base_size = 14) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+p2
+ggsave(file.path("output", "compare_genres.png"), p2, width = 10, height = 4.5, bg = "white")
+
+# =====================================================================================
+# Plot 3: PCA across subjects - how much of the biggest pattern is genre?
+# =====================================================================================
+p3 <- ggplot(summary_df, aes(x = subject, y = PC1_R2_genre, fill = subject)) +
+  geom_col(width = 0.6) +
+  geom_text(aes(label = paste0(round(100 * PC1_R2_genre, 1), "%")),
+            vjust = -0.6, fontface = "bold") +
+  scale_fill_manual(values = subject_colors, guide = "none") +
+  scale_y_continuous(labels = scales::percent, limits = c(0, 0.2)) +
+  labs(title = "Genre explains little of the main pattern in every subject",
+       subtitle = "Share of PC1 explained by genre (R-squared)",
+       x = NULL, y = "R-squared") +
+  theme_minimal(base_size = 14)
+p3
+ggsave(file.path("output", "compare_pca.png"), p3, width = 9, height = 5.5, bg = "white")
