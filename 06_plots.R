@@ -5,7 +5,7 @@ library(ggplot2)
 library(paletteer)
 
 sub <- "sub-005"   # change this for each subject
-set.seed(2026)     # makes the shuffle test repeatable
+set.seed(2026)     
 
 # --- Load the saved results -------------------------------------------------------
 res  <- readRDS(file.path("output", sub, "model_results.rds"))
