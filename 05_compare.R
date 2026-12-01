@@ -7,11 +7,11 @@ library(ggplot2)
 subjects <- c("sub-001", "sub-002", "sub-003", "sub-004", "sub-005")
 
 # One color per subject, used in every plot
-subject_colors <- c("sub-001" = "#E64B35",   # red
-                    "sub-002" = "#4DBBD5",   # light blue
-                    "sub-003" = "#00A087",   # green
-                    "sub-004" = "#3C5488",   # navy
-                    "sub-005" = "#F39B7F")   # salmon
+subject_colors <- c("sub-001" = "#cad182",   # red
+                    "sub-002" = "#feeac7",   # light blue
+                    "sub-003" = "#f7b1b0",   # green
+                    "sub-004" = "#d88180",   # navy
+                    "sub-005" = "#724319")   # salmon
 
 # --- Collect each subject's results into two tables --------------------------------
 summary_df <- data.frame()   # one row per subject
