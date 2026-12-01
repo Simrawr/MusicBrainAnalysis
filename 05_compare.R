@@ -7,11 +7,11 @@ library(ggplot2)
 subjects <- c("sub-001", "sub-002", "sub-003", "sub-004", "sub-005")
 
 # One color per subject, used in every plot
-subject_colors <- c("sub-001" = "#cad182",   # red
-                    "sub-002" = "#feeac7",   # light blue
-                    "sub-003" = "#f7b1b0",   # green
-                    "sub-004" = "#d88180",   # navy
-                    "sub-005" = "#724319")   # salmon
+subject_colors <- c("sub-001" = "#cad182",   
+                    "sub-002" = "#feeac7",   
+                    "sub-003" = "#f7b1b0",   
+                    "sub-004" = "#d88180",   
+                    "sub-005" = "#724319")   
 
 # --- Collect each subject's results into two tables --------------------------------
 summary_df <- data.frame()   # one row per subject
@@ -106,10 +106,40 @@ p3 <- ggplot(summary_df, aes(x = subject, y = PC1_R2_genre, fill = subject)) +
             vjust = -0.6, fontface = "bold") +
   scale_fill_manual(values = subject_colors, guide = "none") +
   scale_y_continuous(labels = scales::percent, limits = c(0, 0.2)) +
-  labs(title = "Genre explains little of the main pattern in every subject",
-       subtitle = "Share of PC1 explained by genre (R-squared)",
+  labs(title = "Share of PC1 explained by genre (R-squared)",
+       subtitle = "Does genre drive brain activity?",
        x = NULL, y = "R-squared") +
   theme_minimal(base_size = 10, base_family = "Sans") +
   theme(plot.title = element_text(face = "bold"))
 p3
 ggsave(file.path("output", "compare_pca.png"), p3, width = 9, height = 5.5, bg = "white")
+
+# =====================================================================================
+# Plot 4: PCA for every subject, one panel each, colored by genre
+# =====================================================================================
+pca_all <- data.frame()
+
+for (s in subjects) {
+  f_pca <- file.path("output", s, "pca_results.rds")
+  if (!file.exists(f_pca)) next          # skip subjects without results
+
+  pca <- readRDS(f_pca)
+  df  <- pca$scores
+  # Panel title: subject name plus how much variance PC1 and PC2 explain
+  df$panel <- paste0(s, "  (PC1 ", round(100 * pca$var_exp[1], 1), "%, PC2 ",
+                     round(100 * pca$var_exp[2], 1), "%)")
+  pca_all <- rbind(pca_all, df[, c("panel", "genre", "PC1", "PC2")])
+}
+
+p4 <- ggplot(pca_all, aes(x = PC1, y = PC2, color = genre)) +
+  geom_point(alpha = 0.5) +
+  facet_wrap(~ panel, scales = "free") +
+  scale_color_brewer(palette = "Paired") +
+  labs(title = "PCA by Genre",
+       subtitle = "Each dot is a clip colored by genre. Genres overlap in every subject.",
+       x = "PC1", y = "PC2", color = "Genre") +
+  theme_minimal(base_size = 10, base_family = "sans") +
+  theme(plot.title = element_text(face = "bold"),
+        strip.text = element_text(face = "bold"))
+p4
+ggsave(file.path("output", "compare_pca_by_genre.png"), p4, width = 14, height = 5.5, bg = "white")
