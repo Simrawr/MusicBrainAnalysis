@@ -1,7 +1,7 @@
 # PCA for one subject at a time
 # Question: what causes the biggest differences between clips: genre, or run?
 
-sub <- "sub-005"   # change this for each subject
+sub <- "sub-004"   # change this for each subject
 set.seed(2026)
 
 # --- Load the data ---
@@ -31,6 +31,14 @@ plot(var_exp[1:20], type = "b", pch = 19,
      main = paste(sub, "- scree plot"))
 dev.off()
  
+# --- Where in the brain are PC1 and PC2? ----------------------------------------------
+# Put each voxel's weight back at its spot in the brain and show the middle slice.
+w <- array(0, dim(d$mask)); w[d$mask] <- abs(pca$rotation[, 1])
+z <- dim(w)[3] %/% 2
+png(file.path("output", sub, "pca_weights.png"), width = 600, height = 600)
+image(w[, , z], col = hcl.colors(64, "Inferno"), main = paste(sub, "- PC1 weights, middle slice"))
+dev.off()
+
 # --- Put the scores in a data frame ---
 df <- data.frame(genre = genre, run = run,
                  PC1 = pca$x[, 1], PC2 = pca$x[, 2])
@@ -76,6 +84,3 @@ summary(lm(PC1 ~ poly(onset, 3), data = df))$r.squared
 df$run[abs(df$PC1) > 100]
 summary(lm(PC2 ~ genre, data = df))$r.squared
 
-# --- Simple ANOVA testing ---
-anova(lm(PC1 ~ genre, data = df))
-anova(lm(PC2 ~ genre, data = df))

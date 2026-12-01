@@ -1,7 +1,7 @@
 # Decode music genre from voxel responses with elastic-net multinomial regression.
 library(glmnet)
 
-sub <- "sub-005"
+sub <- "sub-004"
 d   <- readRDS(file.path("data", "processed", paste0("features_", sub, ".rds")))
 X   <- d$X
 y   <- factor(d$events$genre)
@@ -42,7 +42,7 @@ cat("Voxels with nonzero weights:", sum(used), "of", ncol(X), "\n")
 w <- array(0, dim(d$mask)); w[d$mask] <- sqrt(rowSums(B^2))
 png(file.path(od, "weights_slice.png"), width = 600, height = 600)
 z <- which.max(apply(w, 3, sum))
-image(w[, , z], col = hcl.colors(64, "Inferno"), main = "|weights|, slice with most weight")
+image(w[, , z], col = hcl.colors(64, "Inferno"), main = paste(sub, "|weights|, slice with most weight"))
 dev.off()
 
 saveRDS(list(cvfit = cvfit, accuracy = acc, confusion = cnf, acc_by_run = acc_by_run,
@@ -50,17 +50,8 @@ saveRDS(list(cvfit = cvfit, accuracy = acc, confusion = cnf, acc_by_run = acc_by
         file.path(od, "model_results.rds"))
 
 
-# Is the accuracy better than chance?
+# Is the accuracy better than chance? - Binomial test
 binom.test(sum(pred == y), length(y), p = 0.10)
-
-# Shuffle test: accuracy when genre labels are scrambled
-set.seed(2026)                     
-null_acc <- c()
-for (i in 1:1000) {
-  null_acc <- c(null_acc, mean(pred == sample(y)))
-}
-max(null_acc)                      # best accuracy from random labels
-mean(null_acc >= acc)              # p-value: share of shuffles that beat the real model
 
 # Simpler model: voxels used and accuracy at lambda.1se
 i_1se <- which(cvfit$lambda == cvfit$lambda.1se)

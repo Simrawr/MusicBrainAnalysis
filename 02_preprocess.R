@@ -2,7 +2,7 @@
 library(RNifti)
 library(dplyr)
 
-sub <- "sub-005"
+sub <- "sub-001"
 raw <- file.path("data", "raw", sub, "func")
 TR  <- 1.5    # seconds, from the _bold.json files ("RepetitionTime")
 dur <- 15     # clip duration, seconds
