@@ -2,7 +2,6 @@
 # Run after 03_model.R and 04_pca.R
 
 library(ggplot2)
-library(paletteer)
 
 sub <- "sub-005"   # change this for each subject
 set.seed(2026)     

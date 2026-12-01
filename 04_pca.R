@@ -75,11 +75,6 @@ saveRDS(list(var_exp = var_exp, scores = df, r2_genre = r2_genre, r2_run = r2_ru
         file.path("output", sub, "pca_results.rds"))
  
 
-#Extra tests after seeing PCA Results
-df$onset <- d$events$onset                    # when each clip started in its run
-plot(df$onset, df$PC1, pch = 19,
-     xlab = "Clip start time in run (s)", ylab = "PC1")
-summary(lm(PC1 ~ poly(onset, 3), data = df))$r.squared
 
 df$run[abs(df$PC1) > 100]
 summary(lm(PC2 ~ genre, data = df))$r.squared
