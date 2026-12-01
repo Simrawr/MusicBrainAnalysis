@@ -2,7 +2,7 @@
 # MusicBrainAnalysis
 STAT 204 Final Project: Simrah Khan & Hafsah Mahmood
 
-**Research question:** How does brain activity differ when people listen to different genres of music?
+**Research question:** Can music genre be identified from patterns of brain activity, and how strongly does genre shape the brain's response compared with other sources of variation?
 
 **Data:** Music Genre fMRI Dataset (OpenNeuro [ds003720](https://openneuro.org/datasets/ds003720); Nakai, Koide-Majima & Nishimoto, 2021). Five participants listened to 15-second clips from 10 genres in an MRI scanner. We use the 12 training runs for each subject: 480 clips per subject, 48 per genre.
 
