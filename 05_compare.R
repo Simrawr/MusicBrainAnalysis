@@ -68,10 +68,11 @@ p1 <- ggplot(summary_df, aes(x = subject, y = accuracy, fill = subject)) +
             vjust = -0.7, fontface = "bold") +
   scale_fill_manual(values = subject_colors, guide = "none") +
   scale_y_continuous(labels = scales::percent, limits = c(0, 0.6)) +
-  labs(title = "Genre can be predicted above chance for each subject",
+  labs(title = "Genre prediction for each subject",
        subtitle = "Error bars: 95% confidence intervals. Dashed line: chance (10%)",
        x = NULL, y = "Accuracy") +
-  theme_minimal(base_size = 14)
+  theme_minimal(base_size = 10, base_family = "Sans") +
+  theme(plot.title = element_text(face = "bold"))
 p1
 ggsave(file.path("output", "compare_accuracy.png"), p1, width = 9, height = 5.5, bg = "white")
 
@@ -87,11 +88,12 @@ p2 <- ggplot(genre_df, aes(x = genre, y = subject, fill = accuracy)) +
   geom_tile(color = "white") +
   geom_text(aes(label = round(100 * accuracy)), size = 4) +
   scale_fill_distiller(palette = "Spectral") +
-  labs(title = "Which genres are easiest to identify, by subject",
+  labs(title = "Identifiable Genres by Subject",
        subtitle = "% of each genre's clips predicted correctly (chance = 10%)",
-       x = NULL, y = NULL, fill = "Accuracy") +
-  theme_minimal(base_size = 14) +
-  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+       x = "Genres", y = NULL, fill = "Accuracy") +
+  theme_minimal(base_size = 10, base_family = "Sans") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1),
+         plot.title = element_text(face = "bold")) 
 p2
 ggsave(file.path("output", "compare_genres.png"), p2, width = 10, height = 4.5, bg = "white")
 
@@ -107,6 +109,7 @@ p3 <- ggplot(summary_df, aes(x = subject, y = PC1_R2_genre, fill = subject)) +
   labs(title = "Genre explains little of the main pattern in every subject",
        subtitle = "Share of PC1 explained by genre (R-squared)",
        x = NULL, y = "R-squared") +
-  theme_minimal(base_size = 14)
+  theme_minimal(base_size = 10, base_family = "Sans") +
+  theme(plot.title = element_text(face = "bold"))
 p3
 ggsave(file.path("output", "compare_pca.png"), p3, width = 9, height = 5.5, bg = "white")
